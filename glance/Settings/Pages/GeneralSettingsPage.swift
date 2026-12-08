@@ -9,6 +9,7 @@ import SwiftUI
 struct GeneralSettingsPage: View {
     @Bindable var coordinator: FaceUnlockCoordinator
     @Bindable var pocController: POCController
+    @Bindable var sudoAuthController: SudoAuthController
     var permissionMonitor: PermissionMonitor
     @Bindable private var settings = GlanceSettings.shared
 
@@ -128,6 +129,13 @@ struct GeneralSettingsPage: View {
                     GlanceToggle(isOn: $coordinator.isEnabled)
                 }
                 SettingsGroupDivider()
+                SettingsRowContent(title: "Face for sudo") {
+                    GlanceToggle(isOn: Binding(
+                        get: { sudoAuthController.isSudoFaceEnabled },
+                        set: { sudoAuthController.isSudoFaceEnabled = $0 }
+                    ))
+                }
+                SettingsGroupDivider()
                 UnlockTriggerPicker(selection: $settings.unlockTriggers, isEnabled: coordinator.isEnabled)
                 SettingsGroupDivider()
                 displayPicker()
@@ -152,6 +160,16 @@ struct GeneralSettingsPage: View {
             }
             if let launchAtLoginError {
                 SettingsCaption(text: launchAtLoginError)
+            }
+            if let error = sudoAuthController.lastInstallError {
+                SettingsCaption(text: error)
+            } else if sudoAuthController.isSudoFaceEnabled {
+                let status = sudoAuthController.pamInstallStatus.label
+                let listener = sudoAuthController.isListenerActive
+                    ? "Listening for sudo."
+                    : (pocController.isSessionUnlocked ? "Waiting for PAM install." : "Unlock session for Face sudo.")
+                SettingsCaption(text: "\(status) — \(listener) Cascade: Face → Touch ID → password.")
+                SettingsCaption(text: "Face for sudo uses a webcam based 2D match, which is less secure than Touch ID.")
             }
             if needsInputMonitoring {
                 inputMonitoringNotice()
