@@ -49,8 +49,9 @@ install_module() {
   fi
 
   # Insert pam_glance before the first auth line.
-  # Write via a file in /tmp then cp (mv from mktemp can hit SIP/TCC denies on /etc/pam.d).
-  TMP2="/tmp/sudo_local.glance.$$"
+  # Stage beside sudo_local so replacement is atomic.
+  TMP2="$(mktemp /etc/pam.d/.sudo_local.glance.XXXXXX)"
+  trap 'rm -f "${TMP:-}" "${TMP2:-}"' EXIT
   INSERTED=0
   : > "$TMP2"
   while IFS= read -r line || [[ -n "$line" ]]; do
@@ -63,8 +64,9 @@ install_module() {
   if [[ $INSERTED -eq 0 ]]; then
     printf '%s\n' "$GLANCE_LINE" >> "$TMP2"
   fi
-  cp "$TMP2" "$SUDO_LOCAL"
-  chmod 644 "$SUDO_LOCAL"
+  chown root:wheel "$TMP2"
+  chmod 644 "$TMP2"
+  mv -f "$TMP2" "$SUDO_LOCAL"
   rm -f "$TMP" "$TMP2"
   echo "installed"
 }

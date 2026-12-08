@@ -67,40 +67,25 @@ final class SudoAuthController {
 
     private func applyPreferenceChange(enabled: Bool) async {
         lastInstallError = nil
-        if enabled {
-            refreshInstallStatus()
-            // Already on disk + in sudo_local — skip privileged install (osascript
-            // can't write /etc/pam.d and was flipping the toggle off).
-            if pamInstallStatus.isOperational {
-                reconcileListener()
-                if !SecureCredentialManager.isSessionUnlocked {
-                    lastInstallError = "Unlock session (menu bar) so Face for sudo can listen."
-                }
-                return
-            }
+        refreshInstallStatus()
+        if enabled && !pamInstallStatus.isOperational {
             do {
                 try await SudoAuthInstaller.install()
                 refreshInstallStatus()
-                reconcileListener()
-                if !SecureCredentialManager.isSessionUnlocked {
-                    lastInstallError = "Unlock session (menu bar) so Face for sudo can listen."
-                }
             } catch {
-                refreshInstallStatus()
-                if pamInstallStatus.isOperational {
-                    lastInstallError = "Install helper failed, but PAM is already set up. Unlock session to listen."
-                    reconcileListener()
-                } else {
-                    GlanceSettings.shared.isSudoFaceEnabled = false
-                    lastInstallError = error.localizedDescription
-                    reconcileListener()
+                GlanceSettings.shared.isSudoFaceEnabled = false
+                reconcileListener()
+                lastInstallError = error.localizedDescription
+                if error.localizedDescription.contains("Operation not permitted") {
+                    lastInstallError = "macOS blocked Glance from writing the sudo configuration. Run the bundled installer from an administrator Terminal, then try again."
                 }
+                return
             }
-        } else {
-            // Stop listening only — leave PAM installed (avoids blocked /etc write).
-            lastInstallError = nil
-            refreshInstallStatus()
-            reconcileListener()
+            if !pamInstallStatus.isOperational {
+                GlanceSettings.shared.isSudoFaceEnabled = false
+                lastInstallError = "Glance could not verify the sudo configuration after installation."
+            }
         }
+        reconcileListener()
     }
 }

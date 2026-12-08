@@ -12,7 +12,7 @@
 import Foundation
 
 enum SudoAuthProtocol {
-    static let serviceName = "com.jonathan.glance.sudoauth"
+    static let serviceName = "com.dante2130.glance.sudoauth"
 
     /// Default scan window when the PAM client does not send a timeout.
     static let defaultTimeoutSeconds: UInt32 = 8

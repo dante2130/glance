@@ -59,12 +59,8 @@ enum SudoAuthInstaller {
             return .missingPamLine
         }
 
-        // /etc/pam.d is often unreadable without Full Disk Access. If we
-        // can't read it but the .so is already installed system-wide, treat
-        // as installed so the socket listener can start (sudo_local was
-        // verified at install time).
         guard let contents = try? String(contentsOfFile: sudoLocalPath, encoding: .utf8) else {
-            return .installed
+            return .error("Could not read the sudo configuration.")
         }
         let hasGlance = contents.split(separator: "\n").contains { line in
             let trimmed = line.trimmingCharacters(in: .whitespaces)
