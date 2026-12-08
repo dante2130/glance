@@ -34,7 +34,7 @@ enum KeychainError: LocalizedError {
 }
 
 enum KeychainManager {
-    nonisolated static let service = "com.jonathan.glance"
+    nonisolated static let service = "com.dante2130.glance"
 
     /// Attributes-only existence check. Only for items without access control: on a user-presence item (the session key)
     /// even this lookup raises a Touch ID prompt, and a cancelled prompt reports `errSecItemNotFound`.

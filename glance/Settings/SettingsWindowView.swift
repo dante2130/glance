@@ -241,6 +241,7 @@ private struct SettingsPageScroll: View {
                 GeneralSettingsPage(
                     coordinator: environment.faceUnlockCoordinator,
                     pocController: environment.pocController,
+                    sudoAuthController: environment.sudoAuthController,
                     permissionMonitor: environment.permissionMonitor
                 )
             case .yourFace:

@@ -106,7 +106,7 @@ final class PlacesMonitor {
     @ObservationIgnored private var fixWaiters: [UUID: CheckedContinuation<CLLocation, Error>] = [:]
     private static let fixTimeout: Duration = .seconds(15)
 
-    private static let logger = Logger(subsystem: "com.jonathan.glance", category: "places")
+    private static let logger = Logger(subsystem: "com.dante2130.glance", category: "places")
 
     init() {
         authorization = locationManager.authorizationStatus

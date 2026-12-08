@@ -61,13 +61,13 @@ final class CameraManager: NSObject {
     /// Exposed read-only so `CameraPreviewView` can attach a preview layer to the same session.
     let session = AVCaptureSession()
     private let videoOutput = AVCaptureVideoDataOutput()
-    private let sessionQueue = DispatchQueue(label: "com.jonathan.glance.camera.session")
+    private let sessionQueue = DispatchQueue(label: "com.dante2130.glance.camera.session")
 
     /// Handed to the delegate outside the actor; only ever touched via `Task { @MainActor ... }`.
     private let framePublisher = FramePublisher()
 
     /// `nonisolated` so the device swap running on `sessionQueue` can log too.
-    private nonisolated static let log = Logger(subsystem: "com.jonathan.glance", category: "camera")
+    private nonisolated static let log = Logger(subsystem: "com.dante2130.glance", category: "camera")
 
     // MARK: Recovery state
 
@@ -134,7 +134,7 @@ final class CameraManager: NSObject {
             errorMessage = "Camera access not granted (status: \(describe(status))). " +
                 (status == .restricted
                     ? "macOS reports this as *restricted* — not a simple user denial. This usually means Screen Time content restrictions or an MDM/profile policy is blocking camera access for this app; toggling it in System Settings > Privacy & Security > Camera won't help until that restriction is lifted."
-                    : "Enable it in System Settings > Privacy & Security > Camera. If glance isn't listed there, quit the app, run `tccutil reset Camera com.jonathan.glance` in Terminal, then relaunch so macOS asks again.")
+                    : "Enable it in System Settings > Privacy & Security > Camera. If glance isn't listed there, quit the app, run `tccutil reset Camera com.dante2130.glance` in Terminal, then relaunch so macOS asks again.")
             return
         }
 
