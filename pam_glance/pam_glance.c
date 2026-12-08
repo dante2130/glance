@@ -73,7 +73,7 @@ static int trusted_glance_peer(int fd) {
     CFRelease(attributes);
     if (status != errSecSuccess) return 0;
     status = SecRequirementCreateWithString(
-        CFSTR("anchor apple generic and identifier \"com.jonathan.glance\" and certificate leaf[subject.OU] = \"M5YR53CQW2\""),
+        CFSTR("anchor apple generic and identifier \"com.jonathan.glance\" and certificate leaf[subject.OU] = \"99KWT739F7\""),
         kSecCSDefaultFlags, &requirement);
     int trusted = status == errSecSuccess &&
         SecCodeCheckValidity(guest, kSecCSStrictValidate, requirement) == errSecSuccess;
