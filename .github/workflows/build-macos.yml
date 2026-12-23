@@ -1,0 +1,46 @@
+name: Build Glance for macOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build Glance
+        run: |
+          xcodebuild -version
+          xcodebuild \
+            -project glance.xcodeproj \
+            -scheme glance \
+            -configuration Release \
+            -destination 'generic/platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/glance-build" \
+            CODE_SIGNING_ALLOWED=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            build
+
+      - name: Package the app bundle
+        run: |
+          app="$RUNNER_TEMP/glance-build/Build/Products/Release/glance.app"
+          test -x "$app/Contents/MacOS/glance"
+          test -f "$app/Contents/Resources/pam_glance.so"
+          ditto -c -k --keepParent "$app" "$RUNNER_TEMP/Glance-macOS-unsigned.zip"
+
+      - name: Upload macOS build
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/Glance-macOS-unsigned.zip
+          if-no-files-found: error
+          archive: false
